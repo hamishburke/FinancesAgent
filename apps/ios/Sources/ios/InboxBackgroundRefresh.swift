@@ -1,4 +1,4 @@
-#if canImport(BackgroundTasks)
+#if os(iOS) && canImport(BackgroundTasks)
 import BackgroundTasks
 import Foundation
 

@@ -1,4 +1,4 @@
-#if canImport(SwiftUI)
+#if os(iOS) && canImport(SwiftUI)
 import SwiftUI
 
 @available(iOS 16.0, *)
@@ -198,7 +198,7 @@ public struct FinanceAgentRootView: View {
         let refreshStateStore = UserDefaultsInboxRefreshStateStore()
 
         let scheduler: (any InboxNotificationScheduling)? = {
-            #if canImport(UserNotifications)
+            #if os(iOS) && canImport(UserNotifications)
             return IOSInboxNotificationScheduler()
             #else
             return nil

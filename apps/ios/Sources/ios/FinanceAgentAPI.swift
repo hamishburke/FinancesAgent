@@ -73,7 +73,9 @@ public struct FinanceAgentAPI: @unchecked Sendable {
 
     private func makeRequest(path: String, method: String) throws -> URLRequest {
         let sanitizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
-        let url = configuration.baseURL.appending(path: sanitizedPath)
+        guard let url = URL(string: sanitizedPath, relativeTo: configuration.baseURL)?.absoluteURL else {
+            throw FinanceAgentAPIError.invalidPath(path)
+        }
         var request = URLRequest(url: url)
         request.httpMethod = method
         applyHeaders(to: &request)
@@ -104,7 +106,7 @@ public struct FinanceAgentAPI: @unchecked Sendable {
         let response: URLResponse
 
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await performDataTask(for: request)
         } catch {
             throw FinanceAgentAPIError.requestFailed
         }
@@ -122,6 +124,25 @@ public struct FinanceAgentAPI: @unchecked Sendable {
             return try FinanceAgentCoders.decoder.decode(type, from: data)
         } catch {
             throw FinanceAgentAPIError.decodeFailed
+        }
+    }
+
+    private func performDataTask(for request: URLRequest) async throws -> (Data, URLResponse) {
+        try await withCheckedThrowingContinuation { continuation in
+            let task = session.dataTask(with: request) { data, response, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+
+                guard let data, let response else {
+                    continuation.resume(throwing: FinanceAgentAPIError.invalidResponse)
+                    return
+                }
+
+                continuation.resume(returning: (data, response))
+            }
+            task.resume()
         }
     }
 }

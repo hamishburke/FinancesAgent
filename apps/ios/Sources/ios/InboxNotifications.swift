@@ -65,7 +65,7 @@ public struct InboxNotificationPayload: Sendable {
     }
 }
 
-#if canImport(UserNotifications)
+#if os(iOS) && canImport(UserNotifications)
 import UserNotifications
 
 public struct IOSInboxNotificationScheduler: InboxNotificationScheduling, @unchecked Sendable {

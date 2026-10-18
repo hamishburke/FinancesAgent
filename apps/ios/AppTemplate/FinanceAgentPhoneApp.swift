@@ -48,6 +48,6 @@ struct FinanceAgentPhoneApp: App {
         )
         await manager.register()
         await manager.scheduleNext()
-        #endif
+#endif // canImport(BackgroundTasks)
     }
 }
